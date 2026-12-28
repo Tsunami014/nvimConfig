@@ -31,7 +31,7 @@ local icons = {
   -- Waves
   '≈', '∿', '≋', '≀', '≣', '⌇',
   -- Crosses
-  '☨', '♰', '', '✠', '⌀',
+  '☨', '✠', '⌀',
   -- Nature
   '☾', '☽', '☼', '❉', '♧',
   -- Stars
@@ -76,12 +76,12 @@ local function fileinfo1()
   if statlne.is_truncated(95) or vim.bo.buftype ~= '' then return '' end
   local a = arr and (' ' .. arrow.right .. ' ') or ' '
   local size = math.max(vim.fn.line2byte(vim.fn.line('$') + 1) - 1, 0)
-  if size < 1024 then
+  if size < 1000 then
     return size .. 'B'
-  elseif size < 1048576 then
-    return string.format('%.2fKiB', size / 1024)
+  elseif size < 1000000 then
+    return string.format('%.2fKB', size / 1000)
   else
-    return string.format('%.2fMiB', size / 1048576)
+    return string.format('%.2fMB', size / 1000000)
   end
 end
 local function fileinfo2()
