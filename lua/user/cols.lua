@@ -15,6 +15,16 @@ local fallback = {
   primary = "#a0ade9", secondary = "#99a0be", tertiary = "#d19ec5",
 }
 
+local ansi = not vim.uv.fs_stat(file)
+vim.o.termguicolors = not ansi
+
+local ansi_cterm = {
+  base00 = 0,  base01 = 0,  base02 = 8,  base03 = 8,
+  base04 = 7,  base05 = 7,  base06 = 15, base07 = 15,
+  base08 = 1,  base09 = 9,  base0A = 3,  base0B = 2,
+  base0C = 6,  base0D = 4,  base0E = 5,  base0F = 13,
+}
+
 local function load_palette()
   local ok, data = pcall(function()
     return vim.json.decode(table.concat(vim.fn.readfile(file), "\n"))
@@ -37,7 +47,7 @@ end
 
 local function apply()
   local d = load_palette()
-  require("mini.base16").setup({ palette = {
+  require("mini.base16").setup({ use_cterm = ansi and ansi_cterm or nil, palette = {
     base00 = d.bg,     base01 = d.bg2,    base02 = d.bg3,    base03 = d.muted2,
     base04 = d.muted1, base05 = d.fg,     base06 = d.fg,     base07 = d.fg,
     base08 = d.red,    base09 = d.orange, base0A = d.yellow, base0B = d.green,
@@ -45,6 +55,10 @@ local function apply()
   }})
   vim.g.colors_name = "wallpaper"
   overrides(d)
+  if ansi then
+    -- Default text and background come straight from the terminal
+    vim.api.nvim_set_hl(0, "Normal", {})
+  end
 
   vim.api.nvim_exec_autocmds("ColorScheme", { pattern = "wallpaper", modeline = false })
   vim.cmd("redrawstatus!")

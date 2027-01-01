@@ -54,13 +54,22 @@ end
 
 
 local function get_hl(name)
-  return vim.api.nvim_get_hl(0, { name = name, link = false })
+  local h = vim.api.nvim_get_hl(0, { name = name, link = false })
+  if not vim.o.termguicolors then h.fg, h.bg = h.ctermfg, h.ctermbg end
+  return h
+end
+local function set_hl(ns, name, h)
+  if not vim.o.termguicolors and not h.link then
+    h = vim.tbl_extend("force", h, {})
+    h.ctermfg, h.ctermbg, h.fg, h.bg = h.fg, h.bg, nil, nil
+  end
+  vim.api.nvim_set_hl(ns, name, h)
 end
 
 local function refresh_devinfo_fills()
   local bg = get_hl('MiniStatuslineDevinfo').bg
   local function fill(name, src)
-    vim.api.nvim_set_hl(0, name, { fg = get_hl(src).fg, bg = bg })
+    set_hl(0, name, { fg = get_hl(src).fg, bg = bg })
   end
   fill('MiniStatuslineDevinfoError', 'DiagnosticError')
   fill('MiniStatuslineDevinfoWarn', 'DiagnosticWarn')
@@ -143,7 +152,7 @@ local function redecorate(mode_hl)
     local info = (((not skipinv) and dec.inv) or (isnxt and dec.nxtinv)) and
             { fg = bg, bg = fg } or { fg = fg, bg = bg }
     info.bold = dec.bold
-    vim.api.nvim_set_hl(0, name, info)
+    set_hl(0, name, info)
 
     if dec.sepinv and not donesepinv then
       gen(name .. '_Inv', nxtfg or bg, fg, dec, skipinv, isnxt, nxtfg, true)
@@ -185,7 +194,7 @@ vim.api.nvim_create_autocmd('ColorScheme', { callback = function() refresh_devin
 
 local inactivehl = 'InactiveStatusLine'
 local frhl = get_hl('Normal')
-vim.api.nvim_set_hl(0, inactivehl, { fg = get_hl('MiniStatuslineDevinfo').bg, bg = frhl.bg, bold = frhl.bold })
+set_hl(0, inactivehl, { fg = get_hl('MiniStatuslineDevinfo').bg, bg = frhl.bg, bold = frhl.bold })
 statlne.setup({ content = {
   active = function()
     local mode, mode_hl = statlne.section_mode({ trunc_width = 70 })

@@ -109,9 +109,15 @@ end
 
 local function setup_highlights()
     local function gethl(name)
-        return vim.api.nvim_get_hl(0, { name = name, link = false })
+        local h = vim.api.nvim_get_hl(0, { name = name, link = false })
+        if not vim.o.termguicolors then h.fg, h.bg = h.ctermfg, h.ctermbg end
+        return h
     end
     local function sethl(name, inf)
+        if not vim.o.termguicolors and not inf.link then
+            inf = vim.tbl_extend("force", inf, {})
+            inf.ctermfg, inf.ctermbg, inf.fg, inf.bg = inf.fg, inf.bg, nil, nil
+        end
         vim.api.nvim_set_hl(0, name, inf)
     end
 
@@ -121,12 +127,14 @@ local function setup_highlights()
     sethl("MarkdownDblUnderln", { underdouble = true })
 
     local normal_hl = gethl("Normal")
-    local normal_bg = normal_hl.bg
+    -- Terminal default bg can't be used as a text colour, so hide with colour 0
+    local normal_bg = normal_hl.bg or (not vim.o.termguicolors and 0 or nil)
     local normal_fg = normal_hl.fg
 
     -- Single shared tint used for blockquote bodies, the code-block fence
     -- background, and inline code
-    local tint = normal_bg and blend(normal_fg or 0x808080, normal_bg, 0.10) or nil
+    -- Blending only makes sense for RGB, not palette indexes
+    local tint = vim.o.termguicolors and normal_bg and blend(normal_fg or 0x808080, normal_bg, 0.10) or nil
 
     local macro_fg = gethl("Macro").fg or normal_fg
     local special_fg = gethl("Special").fg or normal_fg
